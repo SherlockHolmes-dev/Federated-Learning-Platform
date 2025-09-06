@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Federated Learning Platform{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-2 col-md-3 d-none d-md-block sidebar">
+            {% include 'dashboard/_sidebar.html' %}
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-lg-10 col-md-9 ms-auto px-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h2">Dashboard</h1>
+                <div>
+                    <a href="{{ url_for('projects.create') }}" class="btn btn-primary">
+                        <i class="fas fa-plus-circle me-2"></i>New Project
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-primary shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                        Projects</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.projects.total }}</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-project-diagram fa-2x text-primary"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2 small">
+                                <span class="text-success me-2">
+                                    <i class="fas fa-circle"></i> {{ stats.projects.active }} active
+                                </span>
+                                <span class="text-secondary">
+                                    <i class="fas fa-circle"></i> {{ stats.projects.completed }} completed
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-success shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                        Clients</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.clients.total }}</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-laptop fa-2x text-success"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2 small">
+                                <span class="text-success me-2">
+                                    <i class="fas fa-circle"></i> {{ stats.clients.active }} online
+                                </span>
+                                <span class="text-secondary">
+                                    <i class="fas fa-circle"></i> {{ stats.clients.inactive }} offline
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-info shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Models
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.models.total }}</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-brain fa-2x text-info"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2 small">
+                                <span class="text-success me-2">
+                                    <i class="fas fa-circle"></i> {{ stats.models.trained }} trained
+                                </span>
+                                <span class="text-warning">
+                                    <i class="fas fa-circle"></i> {{ stats.models.training }} training
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-warning shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                        Organization</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ current_user.organization.name }}</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-building fa-2x text-warning"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2 small">
+                                <a href="{{ url_for('organizations.view', org_id=current_user.organization.id) }}" class="text-warning">
+                                    <i class="fas fa-cog"></i> Manage
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Row -->
+            <div class="row">
+                <!-- Recent Projects -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="m-0 font-weight-bold text-primary">Recent Projects</h6>
+                            <a href="{{ url_for('projects.index') }}" class="btn btn-sm btn-primary">
+                                View All
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            {% if recent_projects %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Name</th>
+                                                <th>Status</th>
+                                                <th>Framework</th>
+                                                <th>Created</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for project in recent_projects %}
+                                                <tr>
+                                                    <td>
+                                                        <a href="{{ url_for('projects.view', project_id=project.id) }}">
+                                                            {{ project.name }}
+                                                        </a>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-{{ 'success' if project.status == 'completed' else 'warning' if project.status == 'active' else 'secondary' }}">
+                                                            {{ project.status }}
+                                                        </span>
+                                                    </td>
+                                                    <td>{{ project.framework }}</td>
+                                                    <td>{{ project.created_at|formatdatetime('%b %d, %Y') }}</td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-project-diagram fa-3x text-gray-300 mb-3"></i>
+                                    <p class="mb-0">No projects yet</p>
+                                    <a href="{{ url_for('projects.create') }}" class="btn btn-primary mt-3">
+                                        <i class="fas fa-plus-circle me-2"></i>Create Project
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Clients -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="m-0 font-weight-bold text-primary">Recent Clients</h6>
+                            <a href="{{ url_for('dashboard.clients') }}" class="btn btn-sm btn-primary">
+                                View All
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            {% if recent_clients %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Name</th>
+                                                <th>Status</th>
+                                                <th>Last Seen</th>
+                                                <th>Created</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for client in recent_clients %}
+                                                <tr>
+                                                    <td>
+                                                        <a href="{{ url_for('dashboard.client_detail', client_id=client.id) }}">
+                                                            {{ client.name }}
+                                                        </a>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-{{ 'success' if client.status == 'active' else 'secondary' }}">
+                                                            {{ client.status }}
+                                                        </span>
+                                                    </td>
+                                                    <td>{{ client.last_seen|formatdatetime('%b %d, %Y %H:%M') if client.last_seen else 'Never' }}</td>
+                                                    <td>{{ client.created_at|formatdatetime('%b %d, %Y') }}</td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-laptop fa-3x text-gray-300 mb-3"></i>
+                                    <p class="mb-0">No clients connected yet</p>
+                                    <p class="text-muted small mt-2">Clients will appear here once they connect</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block additional_css %}
+<style>
+    .sidebar {
+        background-color: #f8f9fc;
+        min-height: calc(100vh - 70px);
+        border-right: 1px solid #e3e6f0;
+    }
+    
+    .border-left-primary {
+        border-left: 4px solid #4e73df;
+    }
+    
+    .border-left-success {
+        border-left: 4px solid #1cc88a;
+    }
+    
+    .border-left-info {
+        border-left: 4px solid #36b9cc;
+    }
+    
+    .border-left-warning {
+        border-left: 4px solid #f6c23e;
+    }
+</style>
+{% endblock %} 
